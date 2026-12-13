@@ -38,7 +38,31 @@ body.rainy{
     display: flex;
     gap: 15px;
 }
-.nav-links a{
-    text-decoration: none;
-     color:#0f172a      
-}   
+.nav-links a {
+  text-decoration: none;
+  color: #0f172a;
+  font-weight: bold;
+  padding: 6px 12px;
+  border-radius: 6px;
+}
+.nav-links a:hover,
+.nav-links a.active {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
+/* 4. Khung nội dung chính & thẻ card */
+.container {
+  max-width: 900px;
+  margin: 30px auto;
+  padding: 0 15px;
+}
+
+.card {
+  background-color: #ffffff;
+  color: #1e293b;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 20px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
