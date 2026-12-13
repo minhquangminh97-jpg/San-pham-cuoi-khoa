@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCast Weather - Trang chủ</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body id="appBody">
+  <!-- Thanh điều hướng -->
+  <nav class="navbar">
+    <div class="logo">⛅ SkyCast Weather</div>
+    <ul class="nav-links">
+      <li><a href="index.html" class="active">Trang chủ</a></li>
+      <li><a href="forecast.html">Dự báo</a></li>
+      <li><a href="favorites.html">Yêu thích</a></li>
+      <li><a href="about.html">Cài đặt & Giới thiệu</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <!-- Thanh tìm kiếm thành phố -->
+    <div class="search-box">
+      <input type="text" id="cityInput" placeholder="Nhập tên thành phố (VD: Hanoi, Ho Chi Minh, Da Nang, Tokyo, London)..." />
+      <button class="btn" id="searchBtn">Tìm kiếm</button>
+    </div>
+
+    <!-- Thẻ hiển thị thời tiết chính -->
+    <section class="card" id="weatherCard">
+      <div class="weather-header">
+        <div>
+          <h1 id="cityName">Hanoi</h1>
+          <p id="weatherDesc">Trời nắng nhẹ</p>
+        </div>
+        <div>
+          <button class="btn btn-secondary" id="unitToggleBtn">Đổi sang °F</button>
+          <button class="btn" id="saveFavBtn">❤️ Lưu yêu thích</button>
+        </div>
+      </div>
+
+      <div class="temp-display">
+        <span class="weather-icon" id="weatherIcon">☀️</span>
+        <span class="temp-value" id="tempValue">30°C</span>
+      </div>
+
+      <div class="weather-details">
+        <div><strong>Độ ẩm:</strong> <span id="humidityValue">65%</span></div>
+        <div><strong>Tốc độ gió:</strong> <span id="windValue">12 km/h</span></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

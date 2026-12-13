@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCast Weather - Dự báo chi tiết</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body id="appBody">
+  <nav class="navbar">
+    <div class="logo">⛅ SkyCast Weather</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Trang chủ</a></li>
+      <li><a href="forecast.html" class="active">Dự báo</a></li>
+      <li><a href="favorites.html">Yêu thích</a></li>
+      <li><a href="about.html">Cài đặt & Giới thiệu</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <h2 style="margin-bottom: 16px;">Dự báo chi tiết cho: <span id="forecastCityTitle">Hanoi</span></h2>
+
+    <!-- Dự báo theo giờ -->
+    <section class="card">
+      <h3>Dự báo theo từng khung giờ</h3>
+      <div class="grid-cards" id="hourlyContainer">
+        <!-- JavaScript sẽ tự động chèn các thẻ giờ vào đây -->
+      </div>
+    </section>
+
+    <!-- Dự báo nhiều ngày -->
+    <section class="card">
+      <h3>Dự báo 5 ngày tới</h3>
+      <div id="dailyContainer">
+        <!-- JavaScript sẽ tự động chèn danh sách ngày vào đây -->
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

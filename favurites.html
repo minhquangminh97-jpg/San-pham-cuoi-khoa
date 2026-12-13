@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCast Weather - Yêu thích</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body id="appBody">
+  <nav class="navbar">
+    <div class="logo">⛅ SkyCast Weather</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Trang chủ</a></li>
+      <li><a href="forecast.html">Dự báo</a></li>
+      <li><a href="favorites.html" class="active">Yêu thích</a></li>
+      <li><a href="about.html">Cài đặt & Giới thiệu</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <section class="card">
+      <h2>Thành phố đã lưu (LocalStorage)</h2>
+      <p style="margin-top: 6px; color: #64748b;">Danh sách này được lưu trực tiếp trên trình duyệt của bạn.</p>
+      
+      <div class="grid-cards" id="favoritesContainer" style="margin-top: 20px;">
+        <!-- JavaScript sẽ hiển thị các thành phố đã lưu tại đây -->
+      </div>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

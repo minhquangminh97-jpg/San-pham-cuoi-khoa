@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCast Weather - Cài đặt & Giới thiệu</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body id="appBody">
+  <nav class="navbar">
+    <div class="logo">⛅ SkyCast Weather</div>
+    <ul class="nav-links">
+      <li><a href="index.html">Trang chủ</a></li>
+      <li><a href="forecast.html">Dự báo</a></li>
+      <li><a href="favorites.html">Yêu thích</a></li>
+      <li><a href="about.html" class="active">Cài đặt & Giới thiệu</a></li>
+    </ul>
+  </nav>
+
+  <main class="container">
+    <!-- Cài đặt đơn vị mặc định -->
+    <section class="card">
+      <h2>Cài đặt hiển thị</h2>
+      <p style="margin: 10px 0;">Chọn đơn vị nhiệt độ mặc định cho toàn bộ website:</p>
+      <div style="display: flex; gap: 10px; margin-top: 12px;">
+        <button class="btn" id="setCelsiusBtn">Độ C (°C)</button>
+        <button class="btn btn-secondary" id="setFahrenheitBtn">Độ F (°F)</button>
+      </div>
+      <p id="settingStatus" style="margin-top: 12px; color: #16a34a; font-weight: 500;"></p>
+    </section>
+
+    <!-- Giới thiệu ứng dụng -->
+    <section class="card">
+      <h2>Giới thiệu về SkyCast Weather</h2>
+      <p style="margin-top: 10px; line-height: 1.6;">
+        <strong>SkyCast Weather</strong> là ứng dụng web dự báo thời tiết giúp người dùng tra cứu nhanh nhiệt độ, độ ẩm, tốc độ gió và dự báo theo giờ/ngày một cách trực quan.
+      </p>
+      <p style="margin-top: 10px; line-height: 1.6;">
+        <strong>Công nghệ sử dụng:</strong> HTML5, CSS3 (Flexbox & Grid), JavaScript (DOM Manipulation, LocalStorage, Weather API).
+      </p>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
