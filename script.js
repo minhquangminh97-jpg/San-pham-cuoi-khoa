@@ -374,3 +374,17 @@ document.addEventListener("DOMContentLoaded", function () {
   initFavorites();
   initAbout();
 });
+function updateAuthNavLink() {
+  const link = document.getElementById("authNavLink");
+  if (!link) return;
+  const raw = localStorage.getItem("weatherCurrentUser");
+  if (raw) {
+    const user = JSON.parse(raw);
+    link.textContent = "👤 " + user.username;
+  } else {
+    link.textContent = "Đăng nhập";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", updateAuthNavLink);
+
