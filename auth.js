@@ -22,6 +22,14 @@ function setCurrentUser(userObj) {
     localStorage.removeItem("weatherCurrentUser");
   }
 }
+function requireLogin() {
+  const user = getCurrentUser();
+  if (!user) {
+    sessionStorage.setItem("authNotice", "Vui lòng đăng nhập hoặc đăng ký để sử dụng SkyCast Weather.");
+    window.location.href = "auth.html";
+  }
+}
+
 
 document.addEventListener("DOMContentLoaded", function () {
   const guestView = document.getElementById("guestView");
@@ -40,6 +48,12 @@ document.addEventListener("DOMContentLoaded", function () {
     msgEl.style.color = isSuccess ? "#16a34a" : "#dc2626";
     msgEl.textContent = text;
   }
+  const notice = sessionStorage.getItem("authNotice");
+if (notice) {
+  showMessage(notice, false);
+  sessionStorage.removeItem("authNotice");
+}
+
 
   function updateView() {
     const user = getCurrentUser();

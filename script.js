@@ -1,4 +1,23 @@
 // Thay key của bạn vào đây
+function isUserLoggedIn() {
+  const raw = localStorage.getItem("weatherCurrentUser");
+  return raw ? JSON.parse(raw) : null;
+}
+
+function checkAccessOrRedirect() {
+  // Không chặn khi đang ở trang auth.html
+  if (window.location.pathname.endsWith("auth.html")) return;
+
+  if (!isUserLoggedIn()) {
+    sessionStorage.setItem("authNotice", "Vui lòng đăng nhập hoặc đăng ký để vào trang thời tiết.");
+    window.location.href = "auth.html";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+  checkAccessOrRedirect();
+});
+
 const API_KEY = "b4fcde4054684ee53c7d470cc10cf109";
 
 // ==========================================
