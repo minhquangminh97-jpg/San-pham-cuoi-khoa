@@ -1,0 +1,352 @@
+// Thay key của bạn vào đây
+const API_KEY = "b4fcde4054684ee53c7d470cc10cf109";
+
+// ==========================================
+// 1. CÁC HÀM CƠ BẢN (LOCALSTORAGE & ĐỔI ĐỘ)
+// ==========================================
+function getUnit() {
+  return localStorage.getItem("unit") || "metric"; // "metric" là °C, "imperial" là °F
+}
+
+function setUnit(unit) {
+  localStorage.setItem("unit", unit);
+}
+
+function getCity() {
+  return localStorage.getItem("city") || "Hanoi";
+}
+
+function setCity(city) {
+  localStorage.setItem("city", city);
+}
+
+function getFavorites() {
+  const data = localStorage.getItem("favorites");
+  return data ? JSON.parse(data) : [];
+}
+
+function setFavorites(list) {
+  localStorage.setItem("favorites", JSON.stringify(list));
+}
+
+function showTemp(temp) {
+  const symbol = getUnit() === "imperial" ? "°F" : "°C";
+  return Math.round(temp) + symbol;
+}
+
+function showWind(speed) {
+  // metric: m/s -> đổi sang km/h cho dễ nhìn; imperial: mph
+  if (getUnit() === "imperial") {
+    return Math.round(speed) + " mph";
+  }
+  return Math.round(speed * 3.6) + " km/h";
+}
+
+function getIcon(mainWeather) {
+  const w = (mainWeather || "").toLowerCase();
+  if (w.includes("clear")) return "☀️";
+  if (w.includes("cloud")) return "☁️";
+  if (w.includes("rain") || w.includes("drizzle")) return "🌧️";
+  if (w.includes("thunder")) return "⛈️";
+  if (w.includes("snow")) return "❄️";
+  return "⛅";
+}
+
+function setBodyTheme(mainWeather) {
+  const body = document.getElementById("appBody");
+  if (!body) return;
+  body.classList.remove("sunny", "cloudy", "rainy");
+
+  const w = (mainWeather || "").toLowerCase();
+  if (w.includes("clear")) {
+    body.classList.add("sunny");
+  } else if (w.includes("rain") || w.includes("drizzle") || w.includes("thunder")) {
+    body.classList.add("rainy");
+  } else {
+    body.classList.add("cloudy");
+  }
+}
+
+// ==========================================
+// 2. HÀM GỌI OPENWEATHER API
+// ==========================================
+async function fetchCurrentWeather(city, unit) {
+  const url =
+    "https://api.openweathermap.org/data/2.5/weather?q=" +
+    encodeURIComponent(city) +
+    "&units=" +
+    unit +
+    "&lang=vi&appid=" +
+    API_KEY;
+
+  const response = await fetch(url);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Không tìm thấy thành phố");
+  }
+  return data;
+}
+
+async function fetchForecastWeather(city, unit) {
+  const url =
+    "https://api.openweathermap.org/data/2.5/forecast?q=" +
+    encodeURIComponent(city) +
+    "&units=" +
+    unit +
+    "&lang=vi&appid=" +
+    API_KEY;
+
+  const response = await fetch(url);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Không tải được dự báo");
+  }
+  return data;
+}
+
+// ==========================================
+// 3. TRANG CHỦ (index.html)
+// ==========================================
+function initHome() {
+  const cityNameEl = document.getElementById("cityName");
+  if (!cityNameEl) return;
+
+  const cityInput = document.getElementById("cityInput");
+  const searchBtn = document.getElementById("searchBtn");
+  const descEl = document.getElementById("weatherDesc");
+  const iconEl = document.getElementById("weatherIcon");
+  const tempEl = document.getElementById("tempValue");
+  const humidityEl = document.getElementById("humidityValue");
+  const windEl = document.getElementById("windValue");
+  const unitBtn = document.getElementById("unitToggleBtn");
+  const favBtn = document.getElementById("saveFavBtn");
+
+  function updateFavButtonText(city) {
+    const favs = getFavorites();
+    const exists = favs.some((c) => c.toLowerCase() === city.toLowerCase());
+    favBtn.textContent = exists ? "💔 Bỏ yêu thích" : "❤️ Lưu yêu thích";
+  }
+
+  function updateUnitButtonText() {
+    unitBtn.textContent = getUnit() === "metric" ? "Đổi sang °F" : "Đổi sang °C";
+  }
+
+  async function loadHomeWeather(city) {
+    try {
+      const data = await fetchCurrentWeather(city, getUnit());
+      const actualCity = data.name;
+      setCity(actualCity);
+
+      cityNameEl.textContent = actualCity;
+      descEl.textContent = data.weather[0].description;
+      iconEl.textContent = getIcon(data.weather[0].main);
+      tempEl.textContent = showTemp(data.main.temp);
+      humidityEl.textContent = data.main.humidity + "%";
+      windEl.textContent = showWind(data.wind.speed);
+
+      setBodyTheme(data.weather[0].main);
+      updateUnitButtonText();
+      updateFavButtonText(actualCity);
+    } catch (error) {
+      alert("Lỗi: " + error.message);
+    }
+  }
+
+  function searchCity() {
+    const keyword = cityInput.value.trim();
+    if (!keyword) return;
+    loadHomeWeather(keyword);
+    cityInput.value = "";
+  }
+
+  searchBtn.addEventListener("click", searchCity);
+  cityInput.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") searchCity();
+  });
+
+  unitBtn.addEventListener("click", function () {
+    const nextUnit = getUnit() === "metric" ? "imperial" : "metric";
+    setUnit(nextUnit);
+    loadHomeWeather(getCity());
+  });
+
+  favBtn.addEventListener("click", function () {
+    const current = getCity();
+    let favs = getFavorites();
+    const exists = favs.some((c) => c.toLowerCase() === current.toLowerCase());
+
+    if (exists) {
+      favs = favs.filter((c) => c.toLowerCase() !== current.toLowerCase());
+    } else {
+      favs.push(current);
+    }
+
+    setFavorites(favs);
+    updateFavButtonText(current);
+  });
+
+  loadHomeWeather(getCity());
+}
+
+// ==========================================
+// 4. TRANG DỰ BÁO (forecast.html)
+// ==========================================
+async function initForecast() {
+  const hourlyBox = document.getElementById("hourlyContainer");
+  const dailyBox = document.getElementById("dailyContainer");
+  const titleEl = document.getElementById("forecastCityTitle");
+  if (!hourlyBox || !dailyBox) return;
+
+  const city = getCity();
+  titleEl.textContent = city;
+
+  try {
+    const data = await fetchForecastWeather(city, getUnit());
+    if (data.list && data.list.length > 0) {
+      setBodyTheme(data.list[0].weather[0].main);
+    }
+
+    // Lấy 6 mốc 3 giờ gần nhất (18 giờ tới)
+    hourlyBox.innerHTML = "";
+    const nextHours = data.list.slice(0, 6);
+    for (let i = 0; i < nextHours.length; i++) {
+      const item = nextHours[i];
+      const timeText = item.dt_txt.slice(11, 16);
+      hourlyBox.innerHTML += `
+        <div class="mini-card">
+          <p><strong>${timeText}</strong></p>
+          <div style="font-size: 28px; margin: 6px 0;">${getIcon(item.weather[0].main)}</div>
+          <p style="font-weight: bold;">${showTemp(item.main.temp)}</p>
+          <small style="color: #64748b;">${item.weather[0].description}</small>
+        </div>
+      `;
+    }
+
+    // Gom nhóm theo ngày (lấy nhiệt độ min/max trong ngày)
+    const daysMap = {};
+    for (let i = 0; i < data.list.length; i++) {
+      const item = data.list[i];
+      const dateStr = item.dt_txt.slice(0, 10); // YYYY-MM-DD
+      if (!daysMap[dateStr]) {
+        daysMap[dateStr] = {
+          date: dateStr,
+          min: item.main.temp_min,
+          max: item.main.temp_max,
+          main: item.weather[0].main,
+          desc: item.weather[0].description
+        };
+      } else {
+        if (item.main.temp_min < daysMap[dateStr].min) {
+          daysMap[dateStr].min = item.main.temp_min;
+        }
+        if (item.main.temp_max > daysMap[dateStr].max) {
+          daysMap[dateStr].max = item.main.temp_max;
+        }
+      }
+    }
+
+    dailyBox.innerHTML = "";
+    const dayKeys = Object.keys(daysMap).slice(0, 5);
+    for (let i = 0; i < dayKeys.length; i++) {
+      const d = daysMap[dayKeys[i]];
+      dailyBox.innerHTML += `
+        <div class="daily-row">
+          <span style="width: 110px; font-weight: bold;">${d.date}</span>
+          <span style="font-size: 22px;">${getIcon(d.main)}</span>
+          <span style="flex: 1; margin-left: 12px; color: #475569;">${d.desc}</span>
+          <span><strong>${showTemp(d.min)}</strong> / ${showTemp(d.max)}</span>
+        </div>
+      `;
+    }
+  } catch (error) {
+    hourlyBox.innerHTML = "<p>Lỗi tải dự báo: " + error.message + "</p>";
+  }
+}
+
+// ==========================================
+// 5. TRANG YÊU THÍCH (favorites.html)
+// ==========================================
+async function initFavorites() {
+  const container = document.getElementById("favoritesContainer");
+  if (!container) return;
+
+  const favs = getFavorites();
+  if (favs.length === 0) {
+    container.innerHTML = "<p style='color: #64748b;'>Chưa có thành phố yêu thích nào.</p>";
+    return;
+  }
+
+  container.innerHTML = "";
+  for (let i = 0; i < favs.length; i++) {
+    const city = favs[i];
+    try {
+      const data = await fetchCurrentWeather(city, getUnit());
+      container.innerHTML += `
+        <div class="mini-card">
+          <h3>${data.name}</h3>
+          <div style="font-size: 32px; margin: 8px 0;">${getIcon(data.weather[0].main)}</div>
+          <p style="font-size: 20px; font-weight: bold;">${showTemp(data.main.temp)}</p>
+          <p style="color: #64748b; margin-bottom: 10px;">${data.weather[0].description}</p>
+          <div style="display: flex; gap: 6px; justify-content: center;">
+            <button class="btn" onclick="openCity('${data.name}')">Xem</button>
+            <button class="btn btn-secondary" onclick="deleteFav('${data.name}')">Xóa</button>
+          </div>
+        </div>
+      `;
+    } catch (error) {
+      container.innerHTML += `
+        <div class="mini-card">
+          <h3>${city}</h3>
+          <p style="color: #ef4444;">Không tải được</p>
+          <button class="btn btn-secondary" onclick="deleteFav('${city}')">Xóa</button>
+        </div>
+      `;
+    }
+  }
+}
+
+function openCity(city) {
+  setCity(city);
+  window.location.href = "index.html";
+}
+
+function deleteFav(city) {
+  const updated = getFavorites().filter((c) => c.toLowerCase() !== city.toLowerCase());
+  setFavorites(updated);
+  initFavorites();
+}
+
+// ==========================================
+// 6. TRANG CÀI ĐẶT (about.html)
+// ==========================================
+function initAbout() {
+  const cBtn = document.getElementById("setCelsiusBtn");
+  const fBtn = document.getElementById("setFahrenheitBtn");
+  const statusEl = document.getElementById("settingStatus");
+  if (!cBtn || !fBtn) return;
+
+  function renderUnitText() {
+    statusEl.textContent =
+      "Đơn vị hiện tại: " + (getUnit() === "metric" ? "Độ C (°C)" : "Độ F (°F)");
+  }
+
+  cBtn.addEventListener("click", function () {
+    setUnit("metric");
+    renderUnitText();
+  });
+
+  fBtn.addEventListener("click", function () {
+    setUnit("imperial");
+    renderUnitText();
+  });
+
+  renderUnitText();
+}
+
+// Chạy khi trang tải xong
+document.addEventListener("DOMContentLoaded", function () {
+  initHome();
+  initForecast();
+  initFavorites();
+  initAbout();
+});

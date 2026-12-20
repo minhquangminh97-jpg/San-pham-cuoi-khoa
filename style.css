@@ -1,68 +1,139 @@
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+/* Làm khung chính rộng và thoáng hơn */
+.container {
+  max-width: 1050px !important;
+  margin: 36px auto !important;
+  padding: 0 20px !important;
 }
-body{
-    min-height: 100vh;
-    background-color: white;
-    color: #1e293b;
-    transition: background-color 0.4s ease;
+
+/* Thanh tìm kiếm dài và cao hơn */
+.search-box {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 24px;
 }
-body.sunny{
-    background-color: gold;
-}
-body.cloudy{
-    background-color: #93c5fd;
-}
-body.rainy{
-    background-color: #93c5fd;
-    color: #ffffff;
-}
-/* thanh điều hướng */
-.navbar{
-    display: flex;
-    justify-content: space-between ;
-    align-items: center;
-    padding: 15px 30px;
-    background-color: rgba(255, 255, 255, 0.85);
-}
-.logo {
-  font-size: 20px;
-  font-weight: bold;
+
+.search-box input {
+  flex: 1;
+  padding: 15px 20px;
+  font-size: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  background-color: #ffffff;
   color: #0f172a;
 }
-.nav-links{
-    list-style: none;
-    display: flex;
-    gap: 15px;
+
+.search-box .btn {
+  padding: 15px 26px;
+  font-size: 16px;
 }
-.nav-links a {
-  text-decoration: none;
-  color: #0f172a;
-  font-weight: bold;
-  padding: 6px 12px;
-  border-radius: 6px;
+
+/* Thẻ thời tiết chính to và dài hơn */
+#weatherCard.card {
+  padding: 36px 40px !important;
+  min-height: 340px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
-.nav-links a:hover,
-.nav-links a.active {
+
+.weather-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+#cityName {
+  font-size: 40px;
+  line-height: 1.2;
+  margin-bottom: 6px;
+}
+
+#weatherDesc {
+  font-size: 18px;
+  color: #475569;
+}
+
+/* Nút bấm to, rõ ràng hơn */
+.btn {
   background-color: #2563eb;
   color: #ffffff;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
 }
 
-/* 4. Khung nội dung chính & thẻ card */
-.container {
-  max-width: 900px;
-  margin: 30px auto;
-  padding: 0 15px;
+.btn:hover {
+  background-color: #1d4ed8;
 }
 
-.card {
-  background-color: #ffffff;
-  color: #1e293b;
+.btn-secondary {
+  background-color: #64748b;
+}
+
+.btn-secondary:hover {
+  background-color: #475569;
+}
+
+/* Cụm icon + nhiệt độ to nổi bật */
+.temp-display {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 28px 0;
+}
+
+.weather-icon {
+  font-size: 72px;
+  line-height: 1;
+}
+
+.temp-value {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* Hàng độ ẩm và tốc độ gió kéo dài thoáng hơn */
+.weather-details {
+  display: flex;
+  gap: 48px;
+  flex-wrap: wrap;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+  font-size: 18px;
+}
+
+/* Lưới thẻ cho trang Dự báo và Yêu thích */
+.grid-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.mini-card {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 20px;
-  margin-bottom: 20px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 18px;
+  text-align: center;
+}
+
+.daily-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 4px;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 16px;
+}
+
+.daily-row:last-child {
+  border-bottom: none;
 }
