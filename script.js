@@ -1,4 +1,6 @@
 // Thay key của bạn vào đây
+const API_KEY = "b4fcde4054684ee53c7d470cc10cf109";
+
 function isUserLoggedIn() {
   const raw = localStorage.getItem("weatherCurrentUser");
   return raw ? JSON.parse(raw) : null;
@@ -9,16 +11,13 @@ function checkAccessOrRedirect() {
   if (window.location.pathname.endsWith("auth.html")) return;
 
   if (!isUserLoggedIn()) {
-    sessionStorage.setItem("authNotice", "Vui lòng đăng nhập hoặc đăng ký để vào trang thời tiết.");
+    sessionStorage.setItem(
+      "authNotice",
+      "Vui lòng đăng nhập hoặc đăng ký để vào trang thời tiết."
+    );
     window.location.href = "auth.html";
   }
 }
-
-document.addEventListener("DOMContentLoaded", function () {
-  checkAccessOrRedirect();
-});
-
-const API_KEY = "b4fcde4054684ee53c7d470cc10cf109";
 
 // ==========================================
 // 1. CÁC HÀM CƠ BẢN (LOCALSTORAGE & ĐỔI ĐỘ)
@@ -71,6 +70,23 @@ function getIcon(mainWeather) {
   return "⛅";
 }
 
+function getWeatherAdvice(mainWeather, tempC) {
+  const w = (mainWeather || "").toLowerCase();
+  if (w.includes("rain") || w.includes("drizzle") || w.includes("thunder")) {
+    return "Trời đang có mưa hoặc dông, nhớ mang theo áo mưa hoặc ô khi ra ngoài.";
+  }
+  if (w.includes("snow")) {
+    return "Trời có tuyết và lạnh sâu, hãy mặc áo giữ nhiệt dày và hạn chế đi đường trơn.";
+  }
+  if (tempC <= 16) {
+    return "Nhiệt độ khá thấp, nên mặc thêm áo khoác ấm khi di chuyển sáng sớm hoặc tối.";
+  }
+  if (tempC >= 33) {
+    return "Trời khá nóng, nhớ uống đủ nước, đội mũ và tránh nắng gắt vào giữa trưa.";
+  }
+  return "Thời tiết khá dễ chịu, thuận lợi cho các hoạt động học tập và di chuyển.";
+}
+
 function setBodyTheme(mainWeather) {
   const body = document.getElementById("appBody");
   if (!body) return;
@@ -106,6 +122,25 @@ async function fetchCurrentWeather(city, unit) {
   return data;
 }
 
+async function fetchWeatherByCoords(lat, lon, unit) {
+  const url =
+    "https://api.openweathermap.org/data/2.5/weather?lat=" +
+    encodeURIComponent(lat) +
+    "&lon=" +
+    encodeURIComponent(lon) +
+    "&units=" +
+    unit +
+    "&lang=vi&appid=" +
+    API_KEY;
+
+  const response = await fetch(url);
+  const data = await response.json();
+  if (!response.ok) {
+    throw new Error(data.message || "Không lấy được thời tiết theo vị trí");
+  }
+  return data;
+}
+
 async function fetchForecastWeather(city, unit) {
   const url =
     "https://api.openweathermap.org/data/2.5/forecast?q=" +
@@ -132,11 +167,14 @@ function initHome() {
 
   const cityInput = document.getElementById("cityInput");
   const searchBtn = document.getElementById("searchBtn");
+  const gpsBtn = document.getElementById("gpsBtn");
   const descEl = document.getElementById("weatherDesc");
   const iconEl = document.getElementById("weatherIcon");
   const tempEl = document.getElementById("tempValue");
   const humidityEl = document.getElementById("humidityValue");
   const windEl = document.getElementById("windValue");
+  const feelsLikeEl = document.getElementById("feelsLikeValue");
+  const adviceEl = document.getElementById("weatherAdvice");
   const unitBtn = document.getElementById("unitToggleBtn");
   const favBtn = document.getElementById("saveFavBtn");
 
@@ -150,22 +188,63 @@ function initHome() {
     unitBtn.textContent = getUnit() === "metric" ? "Đổi sang °F" : "Đổi sang °C";
   }
 
+  function renderHomeFavorites() {
+    const favBox = document.getElementById("homeFavList");
+    if (!favBox) return;
+
+    const favs = getFavorites();
+    if (favs.length === 0) {
+      favBox.innerHTML = '<span class="empty-fav-text">Chưa có thành phố nào được lưu.</span>';
+      return;
+    }
+
+    favBox.innerHTML = "";
+    for (let i = 0; i < favs.length; i++) {
+      const cityName = favs[i];
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip-btn fav-chip";
+      btn.textContent = "⭐ " + cityName;
+      btn.addEventListener("click", function () {
+        loadHomeWeather(cityName);
+      });
+      favBox.appendChild(btn);
+    }
+  }
+
+  function renderHomeWeatherData(data) {
+    const actualCity = data.name || "Vị trí hiện tại";
+    setCity(actualCity);
+
+    cityNameEl.textContent = actualCity;
+    descEl.textContent = data.weather[0].description;
+    iconEl.textContent = getIcon(data.weather[0].main);
+    tempEl.textContent = showTemp(data.main.temp);
+    humidityEl.textContent = data.main.humidity + "%";
+    windEl.textContent = showWind(data.wind.speed);
+
+    if (feelsLikeEl && data.main.feels_like !== undefined) {
+      feelsLikeEl.textContent = showTemp(data.main.feels_like);
+    }
+
+    if (adviceEl) {
+      const tempInC =
+        getUnit() === "imperial"
+          ? ((data.main.temp - 32) * 5) / 9
+          : data.main.temp;
+      adviceEl.textContent = getWeatherAdvice(data.weather[0].main, tempInC);
+    }
+
+    setBodyTheme(data.weather[0].main);
+    updateUnitButtonText();
+    updateFavButtonText(actualCity);
+    renderHomeFavorites();
+  }
+
   async function loadHomeWeather(city) {
     try {
       const data = await fetchCurrentWeather(city, getUnit());
-      const actualCity = data.name;
-      setCity(actualCity);
-
-      cityNameEl.textContent = actualCity;
-      descEl.textContent = data.weather[0].description;
-      iconEl.textContent = getIcon(data.weather[0].main);
-      tempEl.textContent = showTemp(data.main.temp);
-      humidityEl.textContent = data.main.humidity + "%";
-      windEl.textContent = showWind(data.wind.speed);
-
-      setBodyTheme(data.weather[0].main);
-      updateUnitButtonText();
-      updateFavButtonText(actualCity);
+      renderHomeWeatherData(data);
     } catch (error) {
       alert("Lỗi: " + error.message);
     }
@@ -182,6 +261,44 @@ function initHome() {
   cityInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter") searchCity();
   });
+
+  if (gpsBtn) {
+    gpsBtn.addEventListener("click", function () {
+      if (!navigator.geolocation) {
+        alert("Trình duyệt của bạn không hỗ trợ định vị GPS.");
+        return;
+      }
+
+      const oldText = gpsBtn.textContent;
+      gpsBtn.disabled = true;
+      gpsBtn.textContent = "⏳ Đang định vị...";
+
+      navigator.geolocation.getCurrentPosition(
+        async function (position) {
+          try {
+            const lat = position.coords.latitude;
+            const lon = position.coords.longitude;
+            const data = await fetchWeatherByCoords(lat, lon, getUnit());
+            renderHomeWeatherData(data);
+          } catch (error) {
+            alert("Lỗi lấy thời tiết GPS: " + error.message);
+          } finally {
+            gpsBtn.disabled = false;
+            gpsBtn.textContent = oldText;
+          }
+        },
+        function (err) {
+          gpsBtn.disabled = false;
+          gpsBtn.textContent = oldText;
+          if (err.code === err.PERMISSION_DENIED) {
+            alert("Bạn đã từ chối quyền truy cập vị trí.");
+          } else {
+            alert("Không thể xác định vị trí hiện tại.");
+          }
+        }
+      );
+    });
+  }
 
   unitBtn.addEventListener("click", function () {
     const nextUnit = getUnit() === "metric" ? "imperial" : "metric";
@@ -202,33 +319,21 @@ function initHome() {
 
     setFavorites(favs);
     updateFavButtonText(current);
+    renderHomeFavorites();
   });
 
-  loadHomeWeather(getCity());
-  function renderHomeFavorites() {
-  const favBox = document.getElementById("homeFavList");
-  if (!favBox) return;
-
-  const favs = getFavorites();
-  if (favs.length === 0) {
-    favBox.innerHTML = '<span class="empty-fav-text">Chưa có thành phố nào được lưu.</span>';
-    return;
-  }
-
-  favBox.innerHTML = "";
-  for (let i = 0; i < favs.length; i++) {
-    const cityName = favs[i];
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "chip-btn fav-chip";
-    btn.textContent = "⭐ " + cityName;
-    btn.addEventListener("click", function () {
-      loadHomeWeather(cityName);
+  const chipButtons = document.querySelectorAll("#quickCities .chip-btn");
+  for (let i = 0; i < chipButtons.length; i++) {
+    chipButtons[i].addEventListener("click", function () {
+      const selectedCity = this.getAttribute("data-city");
+      if (selectedCity) {
+        loadHomeWeather(selectedCity);
+      }
     });
-    favBox.appendChild(btn);
   }
-}
 
+  renderHomeFavorites();
+  loadHomeWeather(getCity());
 }
 
 // ==========================================
@@ -386,13 +491,6 @@ function initAbout() {
   renderUnitText();
 }
 
-// Chạy khi trang tải xong
-document.addEventListener("DOMContentLoaded", function () {
-  initHome();
-  initForecast();
-  initFavorites();
-  initAbout();
-});
 function updateAuthNavLink() {
   const link = document.getElementById("authNavLink");
   if (!link) return;
@@ -405,5 +503,14 @@ function updateAuthNavLink() {
   }
 }
 
-document.addEventListener("DOMContentLoaded", updateAuthNavLink);
+// Chạy khi trang tải xong
+document.addEventListener("DOMContentLoaded", function () {
+  checkAccessOrRedirect();
+  updateAuthNavLink();
+  initHome();
+  initForecast();
+  initFavorites();
+  initAbout();
+});
+
 
