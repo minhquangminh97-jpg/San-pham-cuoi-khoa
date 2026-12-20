@@ -1,4 +1,48 @@
 /* Làm khung chính rộng và thoáng hơn */
+/* Khôi phục thanh điều hướng nằm ngang giống ảnh 2 */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: bold;
+  color: #0f172a;
+  white-space: nowrap;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links li {
+  white-space: nowrap;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: #0f172a;
+  font-weight: bold;
+  padding: 6px 12px;
+  border-radius: 6px;
+  display: inline-block;
+}
+
+.nav-links a:hover,
+.nav-links a.active {
+  background-color: #2563eb;
+  color: #ffffff;
+}
+
 .container {
   max-width: 1050px !important;
   margin: 36px auto !important;
