@@ -186,6 +186,30 @@ function initHome() {
   });
 
   loadHomeWeather(getCity());
+  function renderHomeFavorites() {
+  const favBox = document.getElementById("homeFavList");
+  if (!favBox) return;
+
+  const favs = getFavorites();
+  if (favs.length === 0) {
+    favBox.innerHTML = '<span class="empty-fav-text">Chưa có thành phố nào được lưu.</span>';
+    return;
+  }
+
+  favBox.innerHTML = "";
+  for (let i = 0; i < favs.length; i++) {
+    const cityName = favs[i];
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "chip-btn fav-chip";
+    btn.textContent = "⭐ " + cityName;
+    btn.addEventListener("click", function () {
+      loadHomeWeather(cityName);
+    });
+    favBox.appendChild(btn);
+  }
+}
+
 }
 
 // ==========================================
