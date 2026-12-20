@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SkyCast Weather - Đăng nhập & Đăng ký</title>
+  <link rel="stylesheet" href="auth.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="auth-page">
+    <a href="index.html" class="back-home">← Quay về Trang chủ</a>
+
+    <div class="auth-card">
+      <div class="auth-brand">⛅ SkyCast Weather</div>
+
+      <!-- Khi ĐÃ đăng nhập -->
+      <div id="loggedInView" style="display: none;">
+        <h2>Tài khoản của bạn</h2>
+        <p class="auth-subtitle">Bạn đang đăng nhập với tài khoản:</p>
+        <div class="profile-box">
+          <p><strong>Tên đăng nhập:</strong> <span id="profileUsername"></span></p>
+          <p><strong>Gmail:</strong> <span id="profileEmail"></span></p>
+        </div>
+        <div class="profile-actions">
+          <a href="index.html" class="btn">Vào Trang chủ</a>
+          <button type="button" class="btn btn-secondary" id="logoutBtn">Đăng xuất</button>
+        </div>
+      </div>
+
+      <!-- Khi CHƯA đăng nhập -->
+      <div id="guestView">
+        <div class="auth-tabs">
+          <button type="button" class="tab-btn active" id="loginTabBtn">Đăng nhập</button>
+          <button type="button" class="tab-btn" id="registerTabBtn">Đăng ký</button>
+        </div>
+
+        <!-- Form Đăng nhập -->
+        <form id="loginForm" class="auth-form">
+          <label for="loginIdentifier">Tên đăng nhập hoặc Gmail</label>
+          <input type="text" id="loginIdentifier" placeholder="Nhập tên đăng nhập hoặc Gmail" required />
+
+          <label for="loginPassword">Mật khẩu</label>
+          <input type="password" id="loginPassword" placeholder="Nhập mật khẩu" required />
+
+          <button type="submit" class="btn btn-full">Đăng nhập</button>
+        </form>
+
+        <!-- Form Đăng ký -->
+        <form id="registerForm" class="auth-form" style="display: none;">
+          <label for="regUsername">Tên đăng nhập</label>
+          <input type="text" id="regUsername" placeholder="Tạo tên đăng nhập (từ 3 ký tự)" required />
+
+          <label for="regEmail">Gmail</label>
+          <input type="email" id="regEmail" placeholder="Ví dụ: tenban@gmail.com" required />
+
+          <label for="regPassword">Mật khẩu</label>
+          <input type="password" id="regPassword" placeholder="Tạo mật khẩu (từ 4 ký tự)" required />
+
+          <label for="regConfirmPassword">Nhập lại mật khẩu</label>
+          <input type="password" id="regConfirmPassword" placeholder="Nhập lại mật khẩu" required />
+
+          <button type="submit" class="btn btn-full">Tạo tài khoản</button>
+        </form>
+      </div>
+
+      <p class="auth-message" id="authMessage"></p>
+    </div>
+  </div>
+
+  <script src="auth.js"></script>
+</body>
+</html>
