@@ -137,3 +137,8 @@
 .daily-row:last-child {
   border-bottom: none;
 }
+#weatherCard.card {
+  max-width: 100%;
+  min-height: 360px;
+  padding: 36px 40px;
+}
