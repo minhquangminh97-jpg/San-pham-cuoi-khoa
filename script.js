@@ -239,6 +239,84 @@ function initHome() {
     updateUnitButtonText();
     updateFavButtonText(actualCity);
     renderHomeFavorites();
+    // Chuyển dữ liệu từ OpenWeatherMap (/weather) sang bộ gợi ý chi tiết
+function buildSmartSuggestionsFromApi(data) {
+  const unit = getUnit();
+  const toC = (val) => (unit === "imperial" ? ((val - 32) * 5) / 9 : val);
+
+  const tempC = toC(data.main.temp);
+  const feelsC = data.main.feels_like !== undefined ? toC(data.main.feels_like) : tempC;
+  const humidity = data.main.humidity ?? 60;
+  const windKmh = unit === "imperial" ? (data.wind?.speed || 0) * 1.609 : (data.wind?.speed || 0) * 3.6;
+
+  // Ước lượng xác suất mưa từ trạng thái thời tiết / lượng mưa nếu API không có pop
+  const mainW = (data.weather?.[0]?.main || "").toLowerCase();
+  const hasRainVol = Boolean(data.rain && (data.rain["1h"] || data.rain["3h"]));
+  let rainProb = 10;
+  if (mainW.includes("thunder")) rainProb = 85;
+  else if (mainW.includes("rain") || hasRainVol) rainProb = 75;
+  else if (mainW.includes("drizzle")) rainProb = 55;
+  else if (mainW.includes("cloud")) rainProb = 25;
+
+  // 1. Trang phục theo nhiệt độ cảm nhận (°C)
+  let outfit = "";
+  if (feelsC >= 32) {
+    outfit = "Áo thun mỏng, quần short/váy thoáng mát, ưu tiên vải cotton hoặc linen sáng màu.";
+  } else if (feelsC >= 25) {
+    outfit = "Trang phục thoải mái như áo phông, sơ mi mỏng, quần kaki hoặc jeans nhẹ.";
+  } else if (feelsC >= 18) {
+    outfit = "Trời mát se lạnh: áo dài tay hoặc áo thun kết hợp áo khoác mỏng/cardigan.";
+  } else if (feelsC >= 12) {
+    outfit = "Trời lạnh: nên mặc nhiều lớp (layer), áo len/hoodie kèm áo khoác gió.";
+  } else {
+    outfit = "Trời lạnh sâu: áo giữ nhiệt, áo len dày, áo khoác dày/áo phao và tất ấm.";
+  }
+
+  // 2. Phụ kiện đi kèm
+  const accessories = [];
+  if (rainProb >= 40) accessories.push("Ô / Áo mưa");
+  if (mainW.includes("clear") && feelsC >= 28) accessories.push("Kính râm, mũ & kem chống nắng");
+  if (feelsC < 16) accessories.push("Khăn quàng cổ");
+  if (feelsC < 10) accessories.push("Găng tay & mũ len");
+
+  // 3. Hoạt động & đồ ăn/thức uống
+  const laundry =
+    rainProb >= 50 || humidity >= 85
+      ? "Hạn chế phơi đồ (độ ẩm cao hoặc có khả năng mưa)."
+      : windKmh >= 10 && humidity < 70
+      ? "Rất tốt để phơi quần áo (khô ráo, có gió)."
+      : "Phù hợp để phơi quần áo.";
+
+  const carWash =
+    rainProb >= 40
+      ? "Nên cân nhắc hoãn rửa xe vì sắp có mưa."
+      : "Thuận lợi để rửa xe.";
+
+  const foodDrink =
+    feelsC >= 30
+      ? "Nên ưu tiên nước mát, nước ép hoặc món canh thanh nhiệt."
+      : rainProb >= 50 || feelsC < 18
+      ? "Thích hợp cho đồ ăn/thức uống ấm nóng như trà gừng, súp hoặc phở."
+      : "Uống đủ nước lọc hoặc trà nhẹ nhàng trong ngày.";
+
+  return { outfit, accessories, laundry, carWash, foodDrink };
+}
+
+function renderSmartSuggestions(data) {
+  const box = document.getElementById("weatherSmartGuide");
+  if (!box) return;
+
+  const s = buildSmartSuggestionsFromApi(data);
+  const accText = s.accessories.length ? s.accessories.join(" • ") : "Không cần phụ kiện đặc biệt";
+
+  box.innerHTML = `
+    <p style="margin: 4px 0;"><strong>Trang phục:</strong> ${s.outfit}</p>
+    <p style="margin: 4px 0;"><strong>Phụ kiện:</strong> ${accText}</p>
+    <p style="margin: 4px 0;"><strong>Phơi đồ & Rửa xe:</strong> ${s.laundry} — ${s.carWash}</p>
+    <p style="margin: 4px 0;"><strong>Ăn uống:</strong> ${s.foodDrink}</p>
+  `;
+}
+
   }
 
   async function loadHomeWeather(city) {
